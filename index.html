@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Happy Birthday</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon/favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Caveat = handwritten script (captions/notes). Special Elite = typewriter (body text). -->
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Special+Elite&display=swap" rel="stylesheet" />
+  <!-- Press Start 2P = pixelated retro-computer font, used only on the password gate below. -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- =======================================================================
+       PASSWORD GATE — plain white, monochrome, pixel-font retro-computer
+       prompt. Covers the whole page until the right password is entered
+       (see CONTENT.passwordGate.password in js/content.js to set it, and
+       initPasswordGate in js/main.js for the check). This is a simple
+       front-door, not real security — anyone reading the page source could
+       still find the password.
+  ======================================================================== -->
+  <div class="password-gate" id="passwordGate">
+    <p class="password-gate__label">ENTER PASSWORD:</p>
+    <input
+      type="password"
+      id="passwordInput"
+      class="password-gate__input"
+      autocomplete="off"
+      spellcheck="false"
+      autocapitalize="off"
+      aria-label="Password" />
+    <p class="password-gate__error" id="passwordError" aria-live="polite"></p>
+  </div>
+
+  <!-- =======================================================================
+       CENTRAL SCENE — the "desk flat-lay" scrapbook page. Everything here is
+       positioned as a percentage of .scrapbook-page so the whole scene scales
+       together on any screen size. See css/style.css "CENTRAL SCENE" section.
+  ======================================================================== -->
+  <main class="stage">
+    <div class="scrapbook-page" id="scrapbookPage" aria-label="A scrapbook page. Click the highlighted objects to open them.">
+
+      <!--
+        BACKGROUND COLLAGE — see CONTENT.background.image in js/content.js.
+        Expects a portrait collage photo. Drop the real file in and it's
+        picked up automatically; until then a plain cream fallback shows
+        instead of a broken image.
+      -->
+      <p class="bg-missing-label" aria-hidden="true">background image not found</p>
+
+      <!-- ===== four clickable stickers ===== -->
+
+      <!--
+        1. cassette tape -> Spotify player mini page. Photo cutout — see
+        assets/img/cassette.png. The source photo is a portrait shot of the
+        cassette; .cassette-photo rotates it -90deg into a natural landscape
+        rest position, sized to fit neatly inside the metal foil rectangle.
+      -->
+      <button type="button" class="sticker sticker--cassette" data-open="modal-spotify" aria-label="Open the mixtape: our song">
+        <span class="cassette-frame">
+          <img class="cassette-photo" id="cassetteImg" alt="" />
+        </span>
+      </button>
+
+      <!--
+        3. film roll -> the museum mini page. Photo cutout — see
+        assets/img/film-roll.png, positioned exactly atop the matching
+        film-roll graphic that's already part of the background photo.
+      -->
+      <button type="button" class="sticker sticker--filmroll" data-open="modal-museum" aria-label="Open the film roll">
+        <img class="filmroll-photo" id="filmRollImg" alt="" />
+      </button>
+
+      <!--
+        FLOWER CLUSTER (bottom-left) — three real flower cutouts, each
+        independently clickable. Each flower is a different "future": flower
+        1 opens future-1, flower 2 opens future-2, flower 3 opens future-3,
+        full-screen with a colored border matching that image (see
+        CONTENT.flowers in js/content.js: image, rotate, futureImage,
+        frameColor). Expects: assets/img/flower-1.png, flower-2.png,
+        flower-3.png — transparent PNGs, roughly square crop.
+      -->
+      <div class="flower-cluster" id="flowerCluster"></div>
+
+      <!--
+        SEALED LETTER — see CONTENT.envelopeLetter in js/content.js.
+        Expects: assets/img/envelope-red.png — transparent PNG, positioned
+        exactly atop the matching red envelope graphic already part of the
+        background photo. Opens the plain-letter mini page.
+      -->
+      <button type="button" class="sticker sticker--envelope-photo" id="envelopeLetterBtn" aria-label="Open the sealed letter">
+        <img class="envelope-photo-img" id="envelopeImg" alt="" />
+      </button>
+
+      <p class="page-hint">find the hidden gifts!</p>
+    </div>
+  </main>
+
+  <!-- =======================================================================
+       MINI PAGES — one overlay per sticker. Each keeps the scrapbook palette
+       and fonts so it never feels like leaving the site. Toggled via the
+       .is-open class in js/main.js. Close with the × button, Esc, or a click
+       on the dimmed backdrop.
+  ======================================================================== -->
+
+  <!-- ---- Mini page 1: Spotify player -------------------------------- -->
+  <div class="modal" id="modal-spotify" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Our song">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel modal__panel--narrow deck-panel">
+      <button type="button" class="modal__close" data-close aria-label="Close">✕</button>
+
+      <div class="deck">
+        <div class="deck__embed">
+          <!--
+            SPOTIFY EMBED — replace CONTENT.spotify.embedUrl in js/content.js
+            with your real embed link (Spotify → Share → Embed → copy the
+            src="..." URL). The iframe below reads that value automatically.
+          -->
+          <iframe
+            id="spotifyIframe"
+            title="Spotify player"
+            style="border-radius:12px"
+            width="100%"
+            height="152"
+            frameborder="0"
+            allowfullscreen=""
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"></iframe>
+        </div>
+        <p class="deck__cta">press play!</p>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    ---- Mini page: a flower's future (full-screen) -----------------------
+    Each flower opens this same overlay full-screen, with main.js swapping
+    the image + border color per-flower from CONTENT.flowers[i].futureImage
+    / frameColor.
+  -->
+  <div class="modal modal--fullscreen" id="modal-flower-future" aria-hidden="true" role="dialog" aria-modal="true" aria-label="A future">
+    <div class="modal__backdrop" data-close></div>
+    <div class="future-image-frame" id="futureImageFrame">
+      <button type="button" class="future-image-back" data-close aria-label="Back">←</button>
+      <img class="future-image-img" id="futureImageImg" alt="" />
+    </div>
+  </div>
+
+  <!-- ---- Mini page: sealed letter (plain note paper) ------------------ -->
+  <div class="modal" id="modal-letter" aria-hidden="true" role="dialog" aria-modal="true" aria-label="A letter">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel modal__panel--narrow letter-panel">
+      <button type="button" class="modal__close" data-close aria-label="Close">✕</button>
+      <!-- CONTENT.envelopeLetter.text in js/content.js — the full letter -->
+      <p class="letter-text" id="letterText"></p>
+    </div>
+  </div>
+
+  <!--
+    ---- Mini page: the museum (click a painting for a memory) -----------
+    Shows CONTENT.museum.image full-bleed with a clickable hotspot over each
+    major painting (see CONTENT.museum.paintings in js/content.js — each
+    entry's top/left/width/height position its hotspot as a % of this
+    image). Clicking a painting opens modal-painting-photo with that
+    painting's photo; the back arrow there returns here instead of closing
+    everything.
+  -->
+  <div class="modal" id="modal-museum" aria-hidden="true" role="dialog" aria-modal="true" aria-label="The museum">
+    <div class="modal__backdrop" data-close></div>
+    <div class="museum-stage">
+      <button type="button" class="future-image-back museum-back" data-close aria-label="Back">←</button>
+      <div class="museum-frame" id="museumFrame">
+        <img class="museum-img" id="museumImg" alt="" />
+        <!-- Painting hotspot buttons injected here by main.js -->
+      </div>
+      <p class="museum-hint">have a click around</p>
+    </div>
+  </div>
+
+  <!-- ---- Mini page: one painting's photo (full-screen) ------------------- -->
+  <div class="modal modal--fullscreen" id="modal-painting-photo" aria-hidden="true" role="dialog" aria-modal="true" aria-label="A memory">
+    <div class="modal__backdrop" id="paintingBackdrop"></div>
+    <div class="future-image-frame" id="paintingImageFrame">
+      <button type="button" class="future-image-back" id="paintingBackBtn" aria-label="Back to the museum">←</button>
+      <img class="future-image-img" id="paintingPhotoImg" alt="" />
+    </div>
+  </div>
+
+  <!-- Confetti burst when the sealed letter opens — see initEnvelopeLetter in js/main.js -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Plain scripts (not type="module") so this page also works by just
+       double-clicking index.html — no local server required. Order matters:
+       content.js defines CONTENT before main.js uses it. -->
+  <script src="js/content.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

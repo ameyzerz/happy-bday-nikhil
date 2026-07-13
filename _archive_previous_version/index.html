@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Happy Birthday Nikhil 🎂</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon/favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Progress nav: top bar + dots, hidden until journey starts -->
+  <nav class="progress-nav" aria-label="Site progress">
+    <div class="progress-track"><div class="progress-fill"></div></div>
+    <div class="progress-dots"></div>
+  </nav>
+
+  <div class="toast-container" aria-live="polite"></div>
+
+  <main>
+
+    <!-- ======================= 1. HERO ======================= -->
+    <section id="hero" class="section hero-section">
+      <div class="floating-bg" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="envelope" id="envelope" aria-hidden="true">
+          <div class="envelope-back"></div>
+          <div class="envelope-letter">
+            <p class="hero-eyebrow">a little something for</p>
+            <h1 class="hero-headline" id="heroHeadline"></h1>
+            <p class="hero-subline" id="heroSubline"></p>
+          </div>
+          <div class="envelope-flap"></div>
+        </div>
+        <button type="button" id="startBtn" class="start-button"></button>
+      </div>
+    </section>
+
+    <!-- ======================= 2. MUSIC ======================= -->
+    <section id="music" class="section music-section">
+      <p class="section-kicker">Section 02</p>
+      <h2 class="section-heading">Our Song</h2>
+      <div class="music-card">
+        <div id="spotifyEmbedWrap"></div>
+        <p class="music-caption" id="musicCaption"></p>
+      </div>
+    </section>
+
+    <!-- ======================= 3. GALLERY (locked) ======================= -->
+    <section id="gallery" class="section" data-lock-id="gallery">
+      <div class="lock-overlay">
+        <span class="lock-icon">🔒</span>
+        <p class="lock-text">Play the game below to unlock our photo gallery.</p>
+      </div>
+      <div class="lockable-content">
+        <p class="section-kicker">Section 03</p>
+        <h2 class="section-heading">The Gallery</h2>
+        <div class="stub-card"><p>Polaroid photo wall coming here — built in the next pass.</p></div>
+      </div>
+    </section>
+
+    <!-- ======================= 4. BOUQUET (locked) ======================= -->
+    <section id="bouquet" class="section" data-lock-id="bouquet">
+      <div class="lock-overlay">
+        <span class="lock-icon">🔒</span>
+        <p class="lock-text">Keep playing to unlock the bouquet.</p>
+      </div>
+      <div class="lockable-content">
+        <p class="section-kicker">Section 04</p>
+        <h2 class="section-heading">A Digital Bouquet</h2>
+        <div class="stub-card"><p>Clickable illustrated flowers with little notes — coming here next.</p></div>
+      </div>
+    </section>
+
+    <!-- ======================= 5. GAME ======================= -->
+    <section id="game" class="section game-section">
+      <p class="section-kicker">Section 05</p>
+      <h2 class="section-heading">How Well Do You Know Us?</h2>
+      <div class="stub-card"><p>The trivia game (with level-ups + unlocks) is being built in the next pass.</p></div>
+    </section>
+
+    <!-- ======================= 6. FUTURE PATHS (locked) ======================= -->
+    <section id="future" class="section" data-lock-id="future">
+      <div class="lock-overlay">
+        <span class="lock-icon">🔒</span>
+        <p class="lock-text">Unlocks as you level up in the game.</p>
+      </div>
+      <div class="lockable-content">
+        <p class="section-kicker">Section 06</p>
+        <h2 class="section-heading">Wanna See the Future?</h2>
+        <div class="stub-card"><p>Four branching "choose your ending" path cards — coming here next.</p></div>
+      </div>
+    </section>
+
+    <!-- ======================= 7. CAKE BAKERY (locked) ======================= -->
+    <section id="cakes" class="section" data-lock-id="cakes">
+      <div class="lock-overlay">
+        <span class="lock-icon">🔒</span>
+        <p class="lock-text">Almost there — one more level to unlock the bakery.</p>
+      </div>
+      <div class="lockable-content">
+        <p class="section-kicker">Section 07</p>
+        <h2 class="section-heading">The Bakery Window</h2>
+        <div class="stub-card"><p>A little cake display case with flavors on hover/tap — coming here next.</p></div>
+      </div>
+    </section>
+
+    <!-- ======================= 8. CLOSING (locked) ======================= -->
+    <section id="closing" class="section" data-lock-id="closing">
+      <div class="lock-overlay">
+        <span class="lock-icon">🔒</span>
+        <p class="lock-text">Finish the game to unlock the last section.</p>
+      </div>
+      <div class="lockable-content">
+        <p class="section-kicker">Section 08</p>
+        <h2 class="section-heading">The End?</h2>
+        <div class="stub-card"><p>Closing message + replay button — coming here next.</p></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

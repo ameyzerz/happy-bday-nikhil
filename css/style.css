@@ -1,0 +1,481 @@
+/* ============================================================================
+   STYLE.CSS — birthday scrapbook site
+   Structure:
+     0. Password gate (retro pixel-font, monochrome — separate from the
+        palette below on purpose, see js/content.js + js/main.js)
+     1. Reset & variables (palette + fonts)
+     2. Page scaffolding (stage)
+     3. The scrapbook page canvas (background collage) + decorative dressing
+     4. The clickable stickers (cassette, flowers, envelopes) + inline embed
+     5. Modal / mini-page shell
+     6. Mini page — Spotify deck (cassette)
+     7. Mini page — a flower's future (full-screen)
+     8. Mini page — sealed letter
+     9. Mini page — the museum
+     10. Small screens
+   ========================================================================= */
+
+/* ---------- 0. Password gate ---------- */
+/* Deliberately plain: pure black on pure white, one pixel font, no shadows
+   or rounded corners — a little retro-computer boot prompt, intentionally
+   set apart from the warm scrapbook palette below. */
+.password-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px;
+}
+.password-gate.is-unlocked { display: none; }
+.password-gate__label {
+  margin: 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(11px, 2.6vw, 16px);
+  color: #000;
+  letter-spacing: 0.04em;
+}
+.password-gate__input {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(11px, 2vw, 14px);
+  color: #000;
+  background: #fff;
+  border: 3px solid #000;
+  border-radius: 0;
+  padding: 9px 11px;
+  width: min(65vw, 260px);
+  text-align: center;
+}
+.password-gate__input:focus { outline: 3px solid #000; outline-offset: 3px; }
+.password-gate__error {
+  margin: 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(10px, 2.2vw, 13px);
+  color: #000;
+  min-height: 1.4em;
+  visibility: hidden;
+}
+.password-gate__error.is-shown { visibility: visible; }
+
+/* ---------- 1. Reset & variables ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+:root {
+  /* exact palette, do not introduce colors outside this set */
+  --bg: #F5EDE1;       /* warm cream */
+  --primary: #E8973A;  /* mango orange */
+  --secondary: #8B2E28;/* deep brick red */
+  --tertiary: #5F6B45; /* olive green */
+  --navy: #2C3E50;     /* cool, dominant cool tone */
+  --slate: #7A8B99;    /* cool, light-touch only */
+  --ink: #3A2E28;      /* text */
+  --gold: #C9A961;     /* metallic touches */
+
+  --font-script: "Caveat", cursive;
+  --font-body: "Special Elite", "Courier New", monospace;
+
+  --shadow-soft: 0 2px 6px rgba(58, 46, 40, 0.15);
+  --shadow-lifted: 0 14px 26px rgba(58, 46, 40, 0.30);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button { font-family: inherit; color: inherit; }
+
+/* ---------- 2. Page scaffolding ---------- */
+.stage {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Background collage runs full-bleed edge-to-edge; any letterbox space
+     (shows up on viewports whose aspect ratio doesn't exactly match the
+     photo — e.g. very tall phones) is plain cream, matching the paper tone
+     in the photo itself, so it blends in instead of reading as a border. */
+  background: var(--bg);
+}
+
+/* ---------- 3. The scrapbook page canvas ---------- */
+/*
+  The page canvas is now the background collage photo itself (background.jpg
+  in CONTENT.background — see js/main.js initBackground), filling the full
+  viewport edge-to-edge with no letterbox strip on any side. background-size
+  cover crops the photo as needed on viewports whose aspect ratio doesn't
+  match the image — on very tall/narrow phones this can crop a sliver off
+  the left/right edges of the collage.
+*/
+.scrapbook-page {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  font-size: clamp(13px, 2.4vw, 17px);
+  isolation: isolate;
+  background-color: var(--bg);
+  background-size: cover;
+  background-position: center;
+}
+
+/* Shown (via a small label) only if background.jpg hasn't been dropped in
+   yet — see .bg-missing-label below. */
+.scrapbook-page.bg-missing { background-color: var(--bg); }
+.bg-missing-label {
+  display: none;
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70%;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.75em;
+  color: var(--slate);
+  z-index: 0;
+}
+.scrapbook-page.bg-missing .bg-missing-label { display: block; }
+
+/* base for every absolutely-placed decorative / interactive item */
+.deco, .sticker { position: absolute; }
+
+.page-hint {
+  position: absolute;
+  top: 2.4%; left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-body);
+  font-size: 0.85em;
+  color: var(--navy);
+  z-index: 3;
+  margin: 0;
+}
+
+/* ---------- 4. The four clickable stickers ---------- */
+.sticker {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(.2,.7,.3,1), filter 0.28s ease;
+  filter: drop-shadow(0 6px 10px rgba(58,46,40,0.22));
+  z-index: 3;
+}
+.sticker:hover, .sticker:focus-visible {
+  filter: drop-shadow(0 18px 22px rgba(58,46,40,0.32));
+  outline: none;
+}
+
+/* cassette -> spotify. Photo cutout, sized to sit inside the foil-sheet
+   rectangle (roughly left 5-52%, top 48-65% of the page). */
+.sticker--cassette { top: 49.5%; left: 9%; width: 38%; aspect-ratio: 1.5; --rot: -4deg; transform: rotate(var(--rot)); }
+.sticker--cassette:hover, .sticker--cassette:focus-visible { transform: rotate(calc(var(--rot) * 0.35)) translateY(-8px) scale(1.05); }
+.cassette-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0.4em;
+}
+.cassette-photo {
+  position: absolute;
+  top: 50%; left: 50%;
+  /* Source photo is portrait; swapping width/height here then rotating
+     -90deg below turns it into a natural landscape rest position that
+     exactly fills this frame (see index.html comment for the full trick). */
+  width: 66.667%;
+  height: 150%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  object-fit: cover;
+}
+.cassette-frame .img-placeholder { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; font-size: 0.55em; }
+
+/* flower cluster (bottom-left of the collage) -> one photo each, replaces
+   the old bouquet + polaroid stack. Real image cutouts, positioned to
+   overlap slightly with a few degrees of rotation each (--rot set inline
+   per-flower from CONTENT.flowers in js/content.js). */
+.flower-sticker {
+  background: none; border: none; padding: 0; cursor: pointer;
+  transition: transform 0.28s cubic-bezier(.2,.7,.3,1), filter 0.28s ease;
+  filter: drop-shadow(0 8px 14px rgba(58,46,40,0.28));
+  transform: rotate(var(--rot, 0deg));
+}
+.flower-sticker:hover, .flower-sticker:focus-visible {
+  transform: rotate(calc(var(--rot, 0deg) * 0.4)) translateY(-8px) scale(1.06);
+  filter: drop-shadow(0 16px 22px rgba(58,46,40,0.35));
+  outline: none;
+}
+.flower-sticker img, .flower-sticker .img-placeholder { display: block; width: 100%; height: auto; }
+.flower-sticker--1 { left: 2%;  bottom: 3%; width: 17%; z-index: 2; }
+.flower-sticker--2 { left: 12%; bottom: 7%; width: 19%; z-index: 3; }
+.flower-sticker--3 { left: 21%; bottom: 1%; width: 15%; z-index: 1; }
+
+/* generic fallback for any image asset that hasn't been dropped in yet */
+.img-placeholder {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  aspect-ratio: 1;
+  background: rgba(245, 237, 225, 0.92);
+  border: 1.5px dashed var(--navy);
+  border-radius: 6px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.62em;
+  line-height: 1.3;
+  padding: 0.5em;
+}
+
+/* sealed letter (envelope-red.png) -> plain letter mini page. Positioned
+   exactly atop the matching red envelope graphic in the background photo. */
+.sticker--envelope-photo { top: 19%; left: 39.5%; width: 17.7%; --rot: 10deg; transform: rotate(var(--rot)); }
+.sticker--envelope-photo:hover, .sticker--envelope-photo:focus-visible { transform: rotate(calc(var(--rot) * 0.35)) translateY(-8px) scale(1.05); }
+.sticker--envelope-photo img, .sticker--envelope-photo .img-placeholder { display: block; width: 100%; height: auto; }
+
+/* film roll -> future paths. Positioned exactly atop the matching film-roll
+   graphic in the background photo. */
+.sticker--filmroll { top: 32%; left: 68%; width: 20%; --rot: 18deg; transform: rotate(var(--rot)); }
+.sticker--filmroll:hover, .sticker--filmroll:focus-visible { transform: rotate(calc(var(--rot) * 0.35)) translateY(-8px) scale(1.05); }
+.sticker--filmroll img, .sticker--filmroll .img-placeholder { display: block; width: 100%; height: auto; }
+
+/* ---------- 5. Modal / mini-page shell ---------- */
+.modal {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 4vw;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.25s ease;
+  z-index: 100;
+}
+.modal.is-open { opacity: 1; visibility: visible; }
+.modal__backdrop {
+  position: absolute; inset: 0;
+  background: rgba(58, 46, 40, 0.45);
+  backdrop-filter: blur(2px);
+}
+.modal__panel {
+  position: relative;
+  width: min(94vw, 640px);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #FAF3E7;
+  border-radius: 6px;
+  box-shadow: 0 30px 60px rgba(58,46,40,0.35);
+  padding: clamp(20px, 5vw, 44px);
+  transform: translateY(16px) scale(0.98);
+  transition: transform 0.28s cubic-bezier(.2,.7,.3,1);
+}
+.modal.is-open .modal__panel { transform: translateY(0) scale(1); }
+
+/* Spotify popup: no outer card — the deck itself is the only visible frame. */
+.deck-panel {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 14px;
+}
+.deck-panel .modal__close {
+  top: -14px; right: -14px;
+  background: var(--ink);
+  color: var(--bg);
+  border: none;
+}
+
+.modal__close {
+  position: absolute; top: 14px; right: 14px;
+  width: 2.2em; height: 2.2em;
+  border-radius: 50%;
+  border: 1px solid rgba(58,46,40,0.2);
+  background: var(--bg);
+  font-size: 1em;
+  cursor: pointer;
+  line-height: 1;
+}
+.modal__kicker {
+  font-size: 0.75em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tertiary);
+  margin: 0 0 0.2em;
+}
+.modal__title {
+  font-family: var(--font-script);
+  color: var(--secondary);
+  font-size: 2.4em;
+  margin: 0 0 0.4em;
+}
+
+/* ---------- 6. Mini page 1 — Spotify deck ---------- */
+/* One uniform background — the same "flower" tones (from the confetti)
+   across the whole deck and embed frame alike. Equal padding on all sides
+   of .deck (around the embed) and .deck__embed (around the iframe) keeps
+   the visible border the same thickness on every side. */
+.deck {
+  background: linear-gradient(120deg, #D1B284, #E0B8C0, #BDDACA);
+  border-radius: 10px;
+  padding: 1.2em;
+  position: relative;
+}
+.deck__embed {
+  background: linear-gradient(120deg, #D1B284, #E0B8C0, #BDDACA);
+  border-radius: 10px;
+  padding: 0.4em;
+}
+.deck__cta {
+  margin: 1em 0 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 1.1em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* ---------- 7. Mini page — a flower's future (full-screen) ---------- */
+.modal--fullscreen { padding: 0; }
+.future-image-frame {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.future-image-img {
+  display: block;
+  /* Sized to the photo's own natural aspect ratio (not a fixed box), so the
+     complete image always shows — no cropping — however tall or wide it is. */
+  max-width: 92vw;
+  max-height: 92dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  box-sizing: border-box;
+  /* Thin border in whichever palette color best matches this future's
+     photo — set inline per-flower via --frame-color, see main.js. */
+  border: 6px solid var(--frame-color, var(--navy));
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+}
+.future-image-frame .img-placeholder {
+  width: 92vw;
+  height: 92dvh;
+  aspect-ratio: auto;
+  border: 6px solid var(--frame-color, var(--navy));
+  font-size: 1em;
+}
+.future-image-back {
+  position: absolute;
+  top: 20px; left: 20px;
+  width: 2.4em; height: 2.4em;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 237, 225, 0.4);
+  background: rgba(58, 46, 40, 0.55);
+  backdrop-filter: blur(3px);
+  color: var(--bg);
+  font-size: 1.2em;
+  cursor: pointer;
+  z-index: 2;
+}
+.future-image-back:hover, .future-image-back:focus-visible { background: rgba(58, 46, 40, 0.75); outline: none; }
+
+/* ---------- 8. Mini page — sealed letter (plain note paper) ---------- */
+.letter-panel {
+  /* Extra headroom since there's no title above the text — just the ✕ in
+     the corner and the note itself, like a plain piece of paper. */
+  padding-top: clamp(56px, 10vw, 72px);
+  min-height: 280px;
+}
+.letter-text {
+  font-family: var(--font-body);
+  font-size: 1em;
+  line-height: 1.8;
+  color: var(--ink);
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+/* ---------- 9. Mini page — the museum ---------- */
+/* Stage stacks the back button, the picture, and the hint text — the back
+   button and hint both sit outside the picture itself instead of
+   overlapping it. */
+.museum-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  /* Its own compositing layer, so the backdrop's blur-behind effect never
+     bleeds into this foreground content (a real quirk in some mobile
+     browsers when a blurred layer sits directly behind text). */
+  isolation: isolate;
+}
+.museum-stage .museum-back {
+  position: static;
+  align-self: flex-start;
+  margin-bottom: 14px;
+}
+/* Container matches the museum image's own aspect ratio exactly (see
+   assets/img/museum.png, 1586x992) so it shows with no cropping — every
+   hotspot below is positioned as a % of this box and lines up with the
+   painting underneath regardless of screen size. */
+.museum-frame {
+  position: relative;
+  width: min(94vw, 80dvh * 1.599);
+  aspect-ratio: 1586 / 992;
+}
+.museum-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 30px 60px rgba(58, 46, 40, 0.35);
+}
+.museum-frame .img-placeholder { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+.museum-hint {
+  margin: 16px 0 0;
+  padding: 0.5em 1.1em;
+  background: var(--ink);
+  border-radius: 20px;
+  color: var(--bg);
+  font-family: var(--font-body);
+  font-size: clamp(15px, 2.2vw, 19px);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+/* One invisible hotspot per major painting — a soft glow on hover/focus is
+   the only hint, so finding them feels like part of "find the hidden
+   gifts!" instead of an obvious button grid. */
+.painting-hotspot {
+  position: absolute;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.painting-hotspot:hover, .painting-hotspot:focus-visible {
+  background: rgba(245, 237, 225, 0.15);
+  border-color: rgba(245, 237, 225, 0.85);
+  box-shadow: 0 0 16px rgba(245, 237, 225, 0.6);
+  outline: none;
+}
+
+/* ---------- 10. Small screens ---------- */
+/* Note: .scrapbook-page keeps its fixed aspect-ratio at every width (see
+   section 3) so every sticker stays aligned to the same spot on the
+   background photo — only type sizing adjusts here. */
+@media (max-width: 480px) {
+  .modal__title { font-size: 1.9em; }
+}
+
+@media (max-width: 360px) {
+  .sticker--cassette { width: 36%; }
+}
